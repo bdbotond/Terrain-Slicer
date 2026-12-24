@@ -2,7 +2,9 @@
 
 Cut removable miniature base sockets into the default **Terrace Ruins** terrain or any watertight **STL, OBJ, GLB, or embedded glTF** model.
 
-![Demo](demo/demo.mp4)
+[![Watch demo video](demo/Screenshot%202026-12-24%20181102.png)](demo/demo.mp4)
+
+[Watch demo (MP4)](demo/demo.mp4)
 
 ## Screenshots
 
