@@ -1,0 +1,42 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Terrace · Miniature base editor</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23216854'/%3E%3Ccircle cx='16' cy='16' r='8' fill='none' stroke='%23f7f4eb' stroke-width='3'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="styles/editor.css"></head>
+<body>
+<main><header><h1>Miniature base editor</h1><span class="tag" id="size">Offline · 160 × 184 mm</span></header>
+<section><div class="board"><div class="row"><div class="tabs"><button id="planTab" class="active">Place bases</button><button id="viewTab">Inspect 3D</button></div><small id="orient">Top · rear</small><span id="coords">X 20 &nbsp;Y 45</span></div>
+<div class="stage"><svg id="map" viewBox="-80 -92 160 184" xmlns="http://www.w3.org/2000/svg" aria-label="Top view of model. Click anywhere on the model to add a base.">
+<image id="mapImage" href="assets/terrace.png" x="-80" y="-92" width="160" height="184"/><g id="markers"></g><g id="hover" pointer-events="none"></g></svg>
+<div id="inspect" hidden>
+<div class="row"><select id="mode" aria-label="Preview parts"><option value="holes">Open sockets</option><option value="assembled">Fitted bases</option><option value="lifted">Exploded view</option><option value="single">Selected insert</option></select><span id="partInfo" class="line"></span></div>
+<div id="camera"><button data-cam="iso">Isometric</button><button data-cam="front">Front</button><button data-cam="right">Right</button><button data-cam="back">Back</button><button data-cam="above">Top</button></div>
+<canvas id="model" aria-label="3D printable parts. Drag to rotate and scroll to zoom."></canvas>
+<div id="note"></div><div class="legend"><span>Ivory · terrain</span><strong>Amber · selected</strong><b>Teal · other bases</b><span>Slate · 1mm cover</span></div>
+</div></div>
+<small id="front">Front ↓</small><div class="line" id="hints">Click to add · Drag to move · Select a circle to edit</div></div>
+<div class="card"><div class="row"><h2>Model</h2><small id="modelName">Terrace ruins</small></div><p>Drop or choose a watertight STL, OBJ, GLB or embedded glTF. Front = −Y.</p>
+<div class="fields two"><label class="wide">File<input id="modelFile" type="file" accept=".stl,.obj,.glb,.gltf"></label><label>Up axis<select id="upAxis" disabled><option value="z">Z up</option><option value="y">Y up</option></select></label><label>Longest side (mm)<input id="modelSize" type="number" min="0.1" step="0.1" disabled></label></div>
+<div class="row"><span class="line" id="modelInfo">Built-in terrace</span><button id="builtin" disabled>Use terrace</button></div><hr>
+<div class="row"><h2>Fit settings</h2><small id="fitScope">mm</small></div><p>Edits selected base, or sets defaults for the next one. Clearance is radial.</p>
+<div class="fields four"><label>Bottom Ø<input id="bdiam" type="number" min="0.1" step="0.5" value="32"></label><label>Top Ø<input id="tdiam" type="number" min="0.1" step="0.5" value="32"></label><label>Depth<input id="depth" type="number" min="0.1" step="0.25" value="5"></label><label>Clearance<input id="gap" type="number" min="0" step="0.05" value="0.25"></label></div>
+<div class="calc"><span id="hole"></span><strong id="total"></strong></div><hr>
+<div class="row"><h2>Placement</h2><div class="tools"><button id="undo">Undo</button><button id="clear">Clear</button><button id="reset">Examples</button></div></div>
+<div class="fields"><label>Insert<select id="which"></select></label><label>X · right<input id="x" type="number" step="0.5"></label><label>Y · rear<input id="y" type="number" step="0.5"></label></div>
+<div class="plot"><div class="row"><small>Side profile</small><span id="type"></span></div><svg id="section" viewBox="0 0 290 78"></svg><div class="row line"><span>Front</span><span id="seat"></span><span>Rear</span></div></div>
+<div class="row"><span class="line" id="whichlabel"></span><button id="remove">Remove selected</button></div>
+<p id="message" role="status">Loading local cutting engine…</p>
+<button class="primary" id="download" disabled>Export terrain + bases (.zip)</button><button class="secondary" id="save">Save editable OpenSCAD</button>
+<button class="secondary" id="folder" hidden>Save parts to a folder…</button>
+<div id="files" aria-live="polite"></div>
+<p class="foot">The ZIP contains the cut terrain STL, one base STL (insert-*.stl) and one 1 mm cover plate (plate-*.stl) per hole, the editable OpenSCAD source, and the uncut STL when referenced. All parts print flat-side down.</p>
+<details id="fallback"><summary>Local export · no browser download required</summary>
+<p>Copy your layout, run <strong>Export layout.cmd</strong> in the Terrace-Editor folder, paste this line and press Enter. It saves the STLs, SCAD and ZIP under <strong>exports</strong>.</p>
+<div class="row"><input aria-label="Local layout code" id="layoutCode" readonly><button id="copy">Copy</button></div></details>
+<details><summary>How the recess is measured</summary><p>Each terrain opening is a straight cylinder matching the wider of Bottom Ø and Top Ø (+ 2 × Clearance) from seat floor to top, so top and bottom openings match. Each insert tapers from Bottom Ø to Top Ø over Depth, and a matching 1 mm cover plate (plate-*.stl) fills the remaining gap (or covers the whole opening when equal) so you can hide the hole.</p><p>You can place bases anywhere whose centre is on the model without overlapping openings. Deep cuts on thin areas punch through Z = 0, and cuts are allowed to split parts. In OpenSCAD use output_part (Terrain, Insert, Plate, Set, Assembled, Uncut) and insert_number to render parts. For custom models or out-of-corridor terrace placements, keep the exported *-uncut.stl beside the .scad file (editing X/Y or diameters in OpenSCAD does not re-measure Z).</p><p>STL cutting: Manifold 3.2.1, Apache 2.0. Static JS adaptation. See vendor/LICENSE-Manifold.txt.</p></details>
+</div></section></main>
+<script src="vendor/manifold-static.js"></script>
+<script src="assets/terrain.js"></script>
+<script src="src/geometry.js"></script>
+<script src="src/models.js"></script>
+<script src="src/viewer.js"></script>
+<script src="src/editor.js"></script>
+</body></html>
