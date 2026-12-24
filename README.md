@@ -1,35 +1,25 @@
 # Terrace Miniature Base Editor
 
-Open `index.html` directly (offline) or serve the folder on any static host (online). No build step or external APIs required.
+Cut removable miniature base sockets into the default **Terrace Ruins** terrain or any watertight **STL, OBJ, GLB, or embedded glTF** model.
 
-## Load Model
-- Starts on the baked default terrace (`assets/terrace.stl`, 21,264 welded triangles, `160 × 184 × 139 mm`).
-- Drop a file onto the page or use **Model → File** for any watertight STL (binary or ASCII up to 40 MB), OBJ, GLB, or embedded uncompressed glTF.
-- Set **Up axis** (`Z up` / `Y up`) and **Longest side (mm)**. Click **Use terrace** to return to the default model.
-- Identical vertices are welded directly into Manifold. Non-manifold meshes are rejected with open and non-manifold edge counts.
+![Demo](demo/demo.mp4)
 
-## Place Bases
-- Click anywhere whose centre is on the model. Drag to move or edit **X** (+right) and **Y** (+rear, −front).
-- Openings may touch (`0 mm` gap) but cannot overlap. Deep cuts punch through `Z = 0` and may split parts.
-- Select any base to edit its own **Bottom Ø**, **Top Ø**, **Depth**, and **Clearance** separately; clicking empty space adds a new base using the current inputs.
-- **Fit settings (mm):**
-  - **Bottom Ø** (`> 0`): insert diameter at seat floor.
-  - **Top Ø** (`> 0`): insert diameter at `floor + depth` and above.
-  - **Depth** (`> 0`): thickness below the lowest surface point inside the widest opening.
-  - **Clearance** (`≥ 0`): radial allowance per side.
-- Terrain openings are straight cylinders matching `max(Bottom Ø, Top Ø) + 2 × Clearance` from floor to top.
-- Each hole also exports a connected 1 mm shell cover plate (`plate-*.stl`) that follows steps and slopes in one piece (ring when diameters differ, full cap when equal).
+## Screenshots
 
-## Inspect 3D
-Switch between **Open sockets**, **Fitted bases**, **Exploded view**, and **Selected insert**. Drag to orbit and scroll to zoom. Uses WebGL with automatic 2D canvas fallback.
+| | | |
+|---|---|---|
+| ![Screenshot 1](demo/Screenshot%202026-12-24%20181102.png) | ![Screenshot 2](demo/Screenshot%202026-12-24%20181113.png) | ![Screenshot 3](demo/Screenshot%202026-12-24%20181127.png) |
 
-## Export
-- **Export terrain + bases (.zip):** cut terrain STL, `insert-*.stl`, `plate-*.stl`, editable `.scad`, and `*-uncut.stl` when referenced.
-- **Save editable OpenSCAD:** downloads `.scad` directly.
-- **Save parts to a folder…:** writes files directly where supported.
-- **Local export (Windows offline/localhost only):** copy layout JSON into `Export layout.cmd` to save under `exports/`.
+## Quick Start
+- **Online:** Open the hosted page.
+- **Offline:** Open `index.html` directly (or double-click `Start editor.cmd` on Windows).
 
-## Tests
-```powershell
-node src/selftest.cjs
-```
+## How to Use
+1. **Load a model:** Uses `terrace.stl` by default. Drag a file onto the page or use **Model → File** for your own model. Set **Up axis** (`Z up` / `Y up`) and **Longest side (mm)**.
+2. **Place bases:** Click anywhere on the model to add a base. Drag to move, or edit **X / Y** coordinates.
+3. **Adjust fit settings (mm):** Select a base to edit only that base, or set defaults for the next one:
+   - **Bottom Ø / Top Ø:** Insert diameters at the floor and top.
+   - **Depth:** Socket depth below the surface.
+   - **Clearance:** Radial gap per side.
+4. **Inspect 3D:** Switch between **Open sockets**, **Fitted bases**, **Exploded view**, and **Selected insert**.
+5. **Export:** Click **Export terrain + bases (.zip)** to download the cut terrain, `insert-*.stl`, 1 mm connected `plate-*.stl` cover plates, and editable `.scad` file.
